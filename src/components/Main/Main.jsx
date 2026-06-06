@@ -1,12 +1,12 @@
 import { useContext } from "react";
 import pencil from '../../images/pencil.svg'
 import plus from '../../images/plus.svg'
-import Popup from "./Popup/Popup";
-import NewCard from "../NewCard/NewCard";
-import Card from "../Card/Card";
+import Popup from "./Popup/Popup.jsx";
+import NewCard from "../NewCard/NewCard.jsx";
+import Card from "../Card/Card.jsx";
 import EditAvatar from "../EditAvatar/EditAvatar.jsx"
 import EditProfile from "../EditProfile/EditProfile.jsx"
-import CurrentUserContext from "../../contexts/CurrentUserContext";
+import CurrentUserContext from "../../contexts/CurrentUserContext.js";
 
 function Main({ onOpenPopup, onClosePopup, popup, cards, onCardLike, onCardDelete, onAddPlaceSubmit }) { 
   const { currentUser } = useContext(CurrentUserContext);

@@ -1,21 +1,27 @@
 import { useEffect } from "react";
 import imagex from "../../../images/x.svg";
+import '../../../blocks/popup.css';
 
-export default function Popup(props) {
-  const { onClose, title, children } = props;
+export default function Popup({ onClose, title, children, isOpen }) {
   const contentClass = `popup__content ${!title ? 'popup__content_type_image' : ''}`;
+  const popupClass = `popup ${isOpen ? 'popup_opened' : ''}`;
 
   useEffect(() => {
     function handleEscClose(e) {
       if (e.key === 'Escape') onClose();
     }
-    document.addEventListener('keydown', handleEscClose);
-    return () => document.removeEventListener('keydown', handleEscClose);
-  }, [onClose]);
+    
+    if (isOpen) {
+      document.addEventListener('keydown', handleEscClose);
+    }
+    
+    return () => {
+      document.removeEventListener('keydown', handleEscClose);
+    };
+  }, [isOpen, onClose]);
 
   return (
-    <div className="popup">
-      {/* ✅ NUEVO: wrapper que contiene tanto la X como el contenido */}
+    <div className={popupClass}>
       <div className="popup__wrapper">
         <button
           aria-label="Close modal"
@@ -26,7 +32,7 @@ export default function Popup(props) {
           <img src={imagex} alt="close" />
         </button>
         <div className={contentClass}>
-          <h3 className="popup__title">{title}</h3>
+          {title && <h3 className="popup__title">{title}</h3>}
           {children}
         </div>
       </div>

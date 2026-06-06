@@ -1,14 +1,18 @@
 class Api {
-  constructor(baseUrl, token) {
+  constructor(baseUrl) {
     this.baseUrl = baseUrl;
-    this.token = token;
+  }
+
+  _getHeaders() {
+    return {
+      authorization: `Bearer ${localStorage.getItem('jwt')}`,
+      "Content-Type": "application/json"
+    };
   }
 
   getInitialCards() {
     return fetch(`${this.baseUrl}cards/`, {
-      headers: {
-        authorization: this.token
-      }
+      headers: this._getHeaders()
     }).then((response) => {
       if (response.ok) return response.json();
       return Promise.reject("Error, algo salió mal");
@@ -17,9 +21,7 @@ class Api {
 
   getUserInfo() {
     return fetch(`${this.baseUrl}users/me`, {
-      headers: {
-        authorization: this.token
-      }
+      headers: this._getHeaders()
     }).then((response) => {
       if (response.ok) return response.json();
       return Promise.reject("Error, algo salió mal");
@@ -29,10 +31,7 @@ class Api {
   editUserInfo(userInfo) {
     return fetch(`${this.baseUrl}users/me`, {
       method: "PATCH",
-      headers: {
-        authorization: this.token,
-        "Content-Type": "application/json"
-      },
+      headers: this._getHeaders(),
       body: JSON.stringify(userInfo)
     }).then((response) => {
       if (response.ok) return response.json();
@@ -43,10 +42,7 @@ class Api {
   createCard(cardInfo) {
     return fetch(`${this.baseUrl}cards/`, {
       method: "POST",
-      headers: {
-        authorization: this.token,
-        "Content-Type": "application/json"
-      },
+      headers: this._getHeaders(),
       body: JSON.stringify(cardInfo)
     }).then((response) => {
       if (response.ok) return response.json();
@@ -57,9 +53,7 @@ class Api {
   deleteCard(cardId) {
     return fetch(`${this.baseUrl}cards/${cardId}`, {
       method: "DELETE",
-      headers: {
-        authorization: this.token
-      }
+      headers: this._getHeaders()
     }).then((response) => {
       if (response.ok) return response.json();
       return Promise.reject("Error, algo salió mal");
@@ -69,9 +63,7 @@ class Api {
   likeCard(cardId) {
     return fetch(`${this.baseUrl}cards/${cardId}/likes`, {
       method: "PUT",
-      headers: {
-        authorization: this.token
-      }
+      headers: this._getHeaders()
     }).then((response) => {
       if (response.ok) return response.json();
       return Promise.reject("Error, algo salió mal");
@@ -81,9 +73,7 @@ class Api {
   removeLikeCard(cardId) {
     return fetch(`${this.baseUrl}cards/${cardId}/likes`, {
       method: "DELETE",
-      headers: {
-        authorization: this.token
-      }
+      headers: this._getHeaders()
     }).then((response) => {
       if (response.ok) return response.json();
       return Promise.reject("Error, algo salió mal");
@@ -93,10 +83,7 @@ class Api {
   editUserAvatar(userAvatar) {
     return fetch(`${this.baseUrl}users/me/avatar`, {
       method: "PATCH",
-      headers: {
-        authorization: this.token,
-        "Content-Type": "application/json"
-      },
+      headers: this._getHeaders(),
       body: JSON.stringify(userAvatar)
     }).then((response) => {
       if (response.ok) return response.json();
@@ -105,9 +92,6 @@ class Api {
   }
 }
 
-const api = new Api(
-  "https://around-api.es.tripleten-services.com/v1/",
-  "5768b5d1-dfc2-4a9f-8746-47869d6fb7f5"
-);
+const api = new Api("https://around-api.es.tripleten-services.com/v1/");
 
 export default api;

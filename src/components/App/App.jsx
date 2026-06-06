@@ -1,14 +1,18 @@
 import { useState, useEffect } from "react";
-import Footer from './components/Footer/Footer'
-import Main from './components/Main/Main'
-import Header from './components/Header/Header'
-import api from './utils/api'
-import CurrentUserContext from './contexts/CurrentUserContext'
+import { Routes, Route } from 'react-router-dom';
+import Footer from './components/Footer/Footer';
+import Main from './components/Main/Main';
+import Header from './components/Header/Header';
+import Login from './components/Login/Login';
+import Register from './components/Register/Register';
+import api from './utils/api';
+import CurrentUserContext from './contexts/CurrentUserContext';
 
 function App() {
   const [currentUser, setCurrentUser] = useState({});
   const [popup, setPopup] = useState(null);
   const [cards, setCards] = useState([]);
+
   function handleOpenPopup(popup) { setPopup(popup); }
   function handleClosePopup() { setPopup(null); }
 
@@ -73,19 +77,27 @@ function App() {
     <CurrentUserContext.Provider value={{ currentUser, handleUpdateUser, handleUpdateAvatar }}>
       <div className="page">
         <Header />
-        <Main
-          onOpenPopup={handleOpenPopup}
-          onClosePopup={handleClosePopup}
-          popup={popup}
-          cards={cards}
-          onCardLike={handleCardLike}
-          onCardDelete={handleCardDelete}
-          onAddPlaceSubmit={handleAddPlaceSubmit}
-        />
-        <Footer />
+        <Routes>
+          <Route path="/" element={
+            <>
+              <Main 
+                onOpenPopup={handleOpenPopup}
+                onClosePopup={handleClosePopup}
+                popup={popup}
+                cards={cards}
+                onCardLike={handleCardLike}
+                onCardDelete={handleCardDelete}
+                onAddPlaceSubmit={handleAddPlaceSubmit}
+              />
+              <Footer />
+            </>
+          } />
+          <Route path="/signin" element={<Login />} />
+          <Route path="/signup" element={<Register />} />
+        </Routes>
       </div>
     </CurrentUserContext.Provider>
   );
 }
 
-export default App
+export default App;

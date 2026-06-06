@@ -1,35 +1,14 @@
-Around the U.S
+Around the U.Around the U.S.
+Sprint 18:
 
-Around the U.S es una aplicación web desarrollada con React.
+! Nota: El servidor de TripleTen asignado para este sprint no responde actualmente, por lo que las tarjetas y el avatar no cargan. El código está listo y funcionará en cuanto el servidor esté disponible o se proporcione una URL actualizada.
 
-El proyecto fue refactorizado completamente para trabajar bajo una arquitectura basada en componentes, utilizando estado, props y renderizado dinámico para actualizar la interfaz de manera eficiente.
+Esta app permite a los usuarios crear una cuenta, iniciar sesión y explorar una galería de fotos. Una vez dentro, pueden agregar sus propias tarjetas con imágenes, eliminarlas, darles like y ver las fotos en tamaño completo. También pueden editar su nombre, descripción y foto de perfil directamente desde la página.
 
-La aplicación permite:
+La autenticación se maneja con JWT (JSON Web Tokens) — al registrarse o iniciar sesión, el token se guarda en el localStorage para mantener la sesión activa entre visitas. Las rutas protegidas usan ese token para verificar que el usuario esté autenticado antes de mostrar el contenido. Si no hay sesión activa, la app redirige automáticamente al login.
+La comunicación con el servidor se hace a través de una API REST, donde cada petición incluye el token en el header para autorización.
 
-• Visualizar tarjetas de imágenes dinámicamente
-• Agregar nuevas tarjetas mediante formularios controlados
-• Editar la información del perfil
-• Actualizar la foto de perfil
-• Eliminar tarjetas
-• Abrir imágenes en modales interactivos
+Tecnologías usadas: React, JavaScript, HTML5, CSS3, JWT y API REST.
+Sitio web: https://denisehanono.github.io/web_project_around_auth
 
-La implementación con React permite una estructura modular, reutilizable y escalable, optimizando la experiencia del usuario y el manejo del estado de la aplicación.
-
-Tecnologías utilizadas:
-
-• React
-• JavaScript
-• HTML5
-• CSS3
-• Manejo de estado y componentes funcionales
-
-Sitio Web:
-https://denisehanono.github.io/web_project_around_react
-
-Sprint 14
-Web Project Around
-Denise
-2026
-
-# web_project_around_react
-# web_project_around_react_15
+Denise — Sprint 18 — 2026.

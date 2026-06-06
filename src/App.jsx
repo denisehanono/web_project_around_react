@@ -1,26 +1,103 @@
-import { useState, useEffect } from "react";
-import Footer from './components/Footer/Footer'
-import Main from './components/Main/Main'
-import Header from './components/Header/Header'
-import api from './utils/api'
-import CurrentUserContext from './contexts/CurrentUserContext'
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useCallback } from "react";
+import * as auth from './utils/auth.js';
+import Login from './components/Login/Login.jsx';
+import Register from './components/Register/Register.jsx';
+import Footer from './components/Footer/Footer.jsx';
+import Main from './components/Main/Main.jsx';
+import Header from './components/Header/Header.jsx';
+import InfoTooltip from './components/InfoTooltip/InfoTooltip.jsx';
+import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute.jsx";
+import api from './utils/api.js';
+import CurrentUserContext from './contexts/CurrentUserContext.js';
 
 function App() {
   const [currentUser, setCurrentUser] = useState({});
   const [popup, setPopup] = useState(null);
   const [cards, setCards] = useState([]);
-  function handleOpenPopup(popup) { setPopup(popup); }
-  function handleClosePopup() { setPopup(null); }
+  const [isLoggedIn, setIsLoggedIn] = useState(true); // Esta iba en false / cambiar cuando funcione API nuevamente
+  const [isCheckingToken, setIsCheckingToken] = useState(false);// Esta iba en true / cambiar cuando funcione API nuevamente
+  const [isInfoTooltipOpen, setIsInfoTooltipOpen] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    api.getUserInfo()
-      .then((data) => { setCurrentUser(data); })
-      .catch((err) => { console.log(err); });
+    const jwt = localStorage.getItem('jwt');
+    if (jwt) {
+      auth.checkToken(jwt)
+        .then((res) => {
+          if (res) {
+            setIsLoggedIn(true);
+            setCurrentUser(res.data);
+            navigate('/');
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+          localStorage.removeItem('jwt');
+        })
+        .finally(() => {
+          setIsCheckingToken(false);
+        });
+    } else {
+      setIsCheckingToken(false);
+    }
+  }, [navigate]);
 
-    api.getInitialCards()
-      .then((data) => { setCards(data); })
-      .catch((err) => { console.log(err); });
-  }, []);
+  useEffect(() => {
+    if (isLoggedIn) {
+      api.getUserInfo()
+        .then((data) => { setCurrentUser(data); })
+        .catch((err) => { console.log(err); });
+
+      api.getInitialCards()
+        .then((data) => { setCards(data); })
+        .catch((err) => { console.log(err); });
+    }
+  }, [isLoggedIn]);
+
+  function handleOpenPopup(popup) { setPopup(popup); }
+  function handleClosePopup() { setPopup(null); setIsInfoTooltipOpen(false); }
+
+  const handleRegister = useCallback((email, password) => {
+    auth.register(email, password)
+      .then(() => {
+        setIsSuccess(true);
+        setIsInfoTooltipOpen(true);
+        navigate('/signin');
+      })
+      .catch((err) => {
+        console.log(err);
+        setIsSuccess(false);
+        setIsInfoTooltipOpen(true);
+      });
+  }, [navigate]);
+
+  const handleLogin = useCallback((email, password) => {
+    auth.authorize(email, password)
+      .then((data) => {
+        if (data.token) {
+          localStorage.setItem('jwt', data.token);
+          setIsLoggedIn(true);
+          auth.checkToken(data.token).then((res) => {
+             setCurrentUser(res.data);
+             navigate('/');
+          });
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+        setIsSuccess(false);
+        setIsInfoTooltipOpen(true);
+      });
+  }, [navigate]);
+
+  function handleSignOut() {
+    localStorage.removeItem('jwt');
+    setIsLoggedIn(false);
+    setCurrentUser({});
+    navigate('/signin');
+  }
 
   const handleUpdateUser = (data) => {
     api.editUserInfo(data)
@@ -69,23 +146,46 @@ function App() {
       .catch((error) => console.error(error));
   }
 
+  if (isCheckingToken) {
+    return null;
+  }
+  
   return (
-    <CurrentUserContext.Provider value={{ currentUser, handleUpdateUser, handleUpdateAvatar }}>
-      <div className="page">
-        <Header />
-        <Main
-          onOpenPopup={handleOpenPopup}
-          onClosePopup={handleClosePopup}
-          popup={popup}
-          cards={cards}
-          onCardLike={handleCardLike}
-          onCardDelete={handleCardDelete}
-          onAddPlaceSubmit={handleAddPlaceSubmit}
-        />
-        <Footer />
-      </div>
-    </CurrentUserContext.Provider>
+    <div className="page">
+      <Header 
+        isLoggedIn={isLoggedIn} 
+        onSignOut={handleSignOut} 
+        userEmail={currentUser.email} 
+      />
+      <CurrentUserContext.Provider value={{ currentUser, handleUpdateUser, handleUpdateAvatar }}>
+        <Routes>
+          <Route path="/" element={
+            <ProtectedRoute loggedIn={isLoggedIn}>
+              <Main
+                onOpenPopup={handleOpenPopup}
+                onClosePopup={handleClosePopup}
+                popup={popup}
+                cards={cards}
+                onCardLike={handleCardLike}
+                onCardDelete={handleCardDelete}
+                onAddPlaceSubmit={handleAddPlaceSubmit}
+              />
+              <Footer />
+            </ProtectedRoute>
+          } />
+          <Route path="/signup" element={<Register onRegister={handleRegister} />} />
+          <Route path="/signin" element={<Login onLogin={handleLogin} />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </CurrentUserContext.Provider>
+      <InfoTooltip 
+        isOpen={isInfoTooltipOpen} 
+        onClose={handleClosePopup} 
+        isSuccess={isSuccess} 
+        message={isSuccess ? "¡Correcto! Ya estás registrado." : "Uy, algo salió mal. Por favor, inténtalo de nuevo."} 
+      />
+    </div>
   );
 }
 
-export default App
+export default App;
